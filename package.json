@@ -8,11 +8,20 @@
   "main": "server.js",
   "scripts": {
     "start": "nodemon server.js",
+    "seed": "node scripts/seed.js",
+    "seed:dry": "node scripts/seed.js --dry",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
+    "bloom-filters": "^3.0.4",
     "dotenv": "^17.2.3",
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "nanoid": "^5.1.6",
+    "pg": "^8.16.3",
+    "pg-hstore": "^2.3.4",
+    "pino": "^10.1.0",
+    "pino-http": "^11.0.0",
+    "sequelize": "^6.37.7"
   },
   "devDependencies": {
     "nodemon": "^3.1.11"
