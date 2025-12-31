@@ -1,8 +1,9 @@
 const URL = require('../models/URL');
 const { nanoid } = require('nanoid');
-const {ScalableBloomFilter} = require('bloom-filters')
+const logger = require('../config/logger');
 
-let filter = new ScalableBloomFilter()
+const {BloomFilter} = require('bloom-filters')
+let filter = new BloomFilter(1000000, 4)
 
 module.exports.getFilter = async (req, res) => {
     const allData = await URL.findAll();
@@ -42,21 +43,24 @@ module.exports.redirect = async(req, res) => {
     if (!shortUrl) return res.status(400).json({ error: 'shortUrl param required' });
 
     if(!filter.has(shortUrl)) {
+        logger.info('URL not found');
         return res.status(404).json({ error:'URL not found'});
     }
 
 
     try {        
         const record = await URL.findOne({ where: { short_url: shortUrl } });
-        console.log('Record found:', record);
         if (record) {
 
             if (!/^https?:\/\//i.test(record.long_url)) {
                 record.long_url = 'https://' + record.long_url;
             }
+            
+            logger.info('Redirecting to long URL', { longUrl: record.long_url });
+
             return res.redirect(record.long_url);
         }
-
+        logger.info('URL not found', { shortUrl });
         return res.status(404).json({ error: 'URL not found' });
     } catch (error) {
         console.error('Redirect error:', error);
